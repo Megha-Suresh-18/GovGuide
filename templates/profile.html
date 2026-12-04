@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% block title %}User Profile | GovGuide – ProofPath{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Citizen &amp; Student Profile</h1>
+                <p class="text-muted mb-0">
+                    Enter only what is relevant to you. Every optional or sensitive field can be skipped—unprovided fields
+                    safely return <strong>Unknown</strong> instead of assuming eligibility.
+                </p>
+            </div>
+            {% if has_profile %}
+                <form method="post" action="{{ url_for('clear_profile') }}">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-eraser me-1"></i>Clear Saved Profile
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+        <div class="alert alert-info small d-flex align-items-start gap-2">
+            <i class="bi bi-shield-check fs-5"></i>
+            <div>
+                <strong>Privacy Minimisation:</strong> GovGuide does not collect your full name, Aadhaar number, phone number,
+                or bank account details. Your profile is used solely for preliminary eligibility checks.
+            </div>
+        </div>
+
+        <form method="post" action="{{ url_for('profile') }}" class="gg-card p-4" novalidate>
+            <!-- Section 1: Basic & Domicile -->
+            <h2 class="h5 fw-bold text-primary border-bottom pb-2 mb-3">
+                <i class="bi bi-person-badge me-2"></i>1. Basic &amp; Domicile Information
+            </h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label for="nationality" class="form-label fw-semibold">Nationality</label>
+                    <select id="nationality" name="nationality" class="form-select">
+                        <option value="" {% if not profile_data.get('nationality') %}selected{% endif %}>Skip / Not specified</option>
+                        <option value="Indian" {% if profile_data.get('nationality', 'Indian') == 'Indian' %}selected{% endif %}>Indian</option>
+                        <option value="Other" {% if profile_data.get('nationality') == 'Other' %}selected{% endif %}>Other</option>
+                    </select>
+                    <div class="field-why">Why asked: DEPwD &amp; OBC/EBC/DNT guidelines restrict eligibility to Indian nationals.</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="age" class="form-label fw-semibold">Age (Years)</label>
+                    <input type="number" min="5" max="99" id="age" name="age" class="form-control"
+                           placeholder="e.g., 21 (optional)" value="{{ profile_data.get('age') if profile_data.get('age') is not none else '' }}">
+                    <div class="field-why">Why asked: Checked for ST National Fellowship (&le;36 yrs) and Overseas Scholarship (&lt;35 yrs).</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="state" class="form-label fw-semibold">Domicile State / UT</label>
+                    <input type="text" id="state" name="state" class="form-control"
+                           placeholder="e.g., Kerala" value="{{ profile_data.get('state', '') }}">
+                    <div class="field-why">Why asked: Centrally Sponsored Post-Matric schemes are awarded by your domicile State/UT.</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="district" class="form-label fw-semibold">District (Optional)</label>
+                    <input type="text" id="district" name="district" class="form-control"
+                           placeholder="e.g., Ernakulam" value="{{ profile_data.get('district', '') }}">
+                    <div class="field-why">Why asked: Useful for district-level verification and state nodal reference.</div>
+                </div>
+            </div>
+
+            <!-- Section 2: Income Details -->
+            <h2 class="h5 fw-bold text-primary border-bottom pb-2 mb-3">
+                <i class="bi bi-cash-coin me-2"></i>2. Annual Family / Parental Income
+            </h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label for="annual_income" class="form-label fw-semibold">Annual Family Income (INR &#8377;)</label>
+                    <input type="number" min="0" step="1000" id="annual_income" name="annual_income" class="form-control"
+                           placeholder="e.g., 180000 (optional)" value="{{ profile_data.get('annual_income') if profile_data.get('annual_income') is not none else '' }}">
+                    <div class="field-why">Why asked: Each scheme applies its own ceiling (&#8377;2.5L, &#8377;4.5L, &#8377;6.0L, &#8377;8.0L, or no limit).</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="income_type" class="form-label fw-semibold">Income Figure Basis</label>
+                    <select id="income_type" name="income_type" class="form-select">
+                        <option value="gross" {% if profile_data.get('income_type', 'gross') == 'gross' %}selected{% endif %}>Gross Income (before Income Tax deductions)</option>
+                        <option value="net_taxable" {% if profile_data.get('income_type') == 'net_taxable' %}selected{% endif %}>Net / Taxable Income (after IT deductions)</option>
+                    </select>
+                    <div class="field-why">Why asked: ST Top Class, ST Post-Matric &amp; PM-USP explicitly require GROSS income without IT Act exemptions.</div>
+                </div>
+                <div class="col-md-4 d-flex align-items-center">
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" id="is_orphan" name="is_orphan" value="yes"
+                               {% if profile_data.get('is_orphan') %}checked{% endif %}>
+                        <label class="form-check-label fw-semibold" for="is_orphan">
+                            Orphan supported by a guardian
+                        </label>
+                        <div class="field-why">Why asked: Income criteria do not apply to guardian-supported orphans in ST Top Class &amp; ST Post-Matric.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Education & Academic Credentials -->
+            <h2 class="h5 fw-bold text-primary border-bottom pb-2 mb-3">
+                <i class="bi bi-mortarboard me-2"></i>3. Education &amp; Academic Details
+            </h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label for="education_level" class="form-label fw-semibold">Current / Target Education Level</label>
+                    <select id="education_level" name="education_level" class="form-select">
+                        <option value="" {% if not profile_data.get('education_level') %}selected{% endif %}>Skip / Not specified</option>
+                        <option value="class_9_10" {% if profile_data.get('education_level') == 'class_9_10' %}selected{% endif %}>Class IX or X (Pre-Matric)</option>
+                        <option value="class_11_12" {% if profile_data.get('education_level') == 'class_11_12' %}selected{% endif %}>Class XI or XII (Higher Secondary)</option>
+                        <option value="diploma_iti" {% if profile_data.get('education_level') == 'diploma_iti' %}selected{% endif %}>Diploma / ITI / Polytechnic / Certificate</option>
+                        <option value="undergraduate" {% if profile_data.get('education_level') == 'undergraduate' %}selected{% endif %}>Undergraduate Degree (BA/BSc/BCom/BTech/MBBS/LLB)</option>
+                        <option value="postgraduate" {% if profile_data.get('education_level') == 'postgraduate' %}selected{% endif %}>Postgraduate Degree (MA/MSc/MBA/MTech/MD)</option>
+                        <option value="pg_diploma" {% if profile_data.get('education_level') == 'pg_diploma' %}selected{% endif %}>Post-Graduate Diploma</option>
+                        <option value="mphil" {% if profile_data.get('education_level') == 'mphil' %}selected{% endif %}>M.Phil.</option>
+                        <option value="mphil_phd" {% if profile_data.get('education_level') == 'mphil_phd' %}selected{% endif %}>Integrated M.Phil. + Ph.D.</option>
+                        <option value="phd" {% if profile_data.get('education_level') == 'phd' %}selected{% endif %}>Ph.D.</option>
+                        <option value="coaching_aspirant" {% if profile_data.get('education_level') == 'coaching_aspirant' %}selected{% endif %}>Competitive / Entrance Exam Coaching Aspirant</option>
+                    </select>
+                    <div class="field-why">Why asked: Matches course stages (Pre-Matric, Post-Matric, Top Class, Fellowship, Overseas, Coaching).</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="current_course" class="form-label fw-semibold">Current Course / Stream (Optional)</label>
+                    <input type="text" id="current_course" name="current_course" class="form-control"
+                           placeholder="e.g., B.Tech CSE, M.A. Economics" value="{{ profile_data.get('current_course', '') }}">
+                    <div class="field-why">Why asked: Helps distinguish professional vs non-professional streams and Science vs Humanities contingencies.</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="study_mode" class="form-label fw-semibold">Mode of Study</label>
+                    <select id="study_mode" name="study_mode" class="form-select">
+                        <option value="" {% if not profile_data.get('study_mode') %}selected{% endif %}>Skip / Not specified</option>
+                        <option value="regular_full_time" {% if profile_data.get('study_mode') == 'regular_full_time' %}selected{% endif %}>Regular / Full-time (On-campus / Physical)</option>
+                        <option value="distance_correspondence" {% if profile_data.get('study_mode') == 'distance_correspondence' %}selected{% endif %}>Distance / Correspondence / Online</option>
+                        <option value="part_time_weekend" {% if profile_data.get('study_mode') == 'part_time_weekend' %}selected{% endif %}>Part-time / Weekend</option>
+                    </select>
+                    <div class="field-why">Why asked: Top Class, Fellowships, PM-USP &amp; Free Coaching require regular full-time physical study; Post-Matric allows distance.</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="marks_percentage" class="form-label fw-semibold">Last Qualifying Marks (%)</label>
+                    <input type="number" min="0" max="100" step="0.1" id="marks_percentage" name="marks_percentage" class="form-control"
+                           placeholder="e.g., 68.5 (optional)" value="{{ profile_data.get('marks_percentage') if profile_data.get('marks_percentage') is not none else '' }}">
+                    <div class="field-why">Why asked: ST Fellowship &amp; DEPwD Overseas Scholarship require minimum 55% marks.</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="class_12_percentile" class="form-label fw-semibold">Class XII Board Percentile (Optional)</label>
+                    <input type="number" min="0" max="100" step="0.1" id="class_12_percentile" name="class_12_percentile" class="form-control"
+                           placeholder="e.g., 85.0 (only if known)" value="{{ profile_data.get('class_12_percentile') if profile_data.get('class_12_percentile') is not none else '' }}">
+                    <div class="field-why">Why asked: Only for PM-USP CSSS (&gt;80th percentile). Never estimated from percentage marks — leave blank if unknown.</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="employment_status" class="form-label fw-semibold">Occupation / Employment Status</label>
+                    <select id="employment_status" name="employment_status" class="form-select">
+                        <option value="" {% if not profile_data.get('employment_status') %}selected{% endif %}>Skip / Not specified</option>
+                        <option value="student_not_employed" {% if profile_data.get('employment_status') == 'student_not_employed' %}selected{% endif %}>Full-time Student (Not Employed)</option>
+                        <option value="employed_private" {% if profile_data.get('employment_status') == 'employed_private' %}selected{% endif %}>Employed (Private / Self-Employed)</option>
+                        <option value="govt_or_univ_employee" {% if profile_data.get('employment_status') == 'govt_or_univ_employee' %}selected{% endif %}>University / College / Government Employee</option>
+                    </select>
+                    <div class="field-why">Why asked: NFPwD excludes University/Govt employees even on study leave; Post-Matric combines employed income.</div>
+                </div>
+            </div>
+
+            <!-- Section 4: Conditional / Sensitive Fields -->
+            <h2 class="h5 fw-bold text-primary border-bottom pb-2 mb-3">
+                <i class="bi bi-universal-access me-2"></i>4. Community, Disability &amp; Other Conditional Details
+            </h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label for="community" class="form-label fw-semibold">Community / Category (Optional)</label>
+                    <select id="community" name="community" class="form-select">
+                        <option value="not_specified" {% if profile_data.get('community', 'not_specified') == 'not_specified' %}selected{% endif %}>Skip / Prefer not to specify</option>
+                        <option value="ST" {% if profile_data.get('community') == 'ST' %}selected{% endif %}>Scheduled Tribe (ST / PVTG)</option>
+                        <option value="SC" {% if profile_data.get('community') == 'SC' %}selected{% endif %}>Scheduled Caste (SC)</option>
+                        <option value="OBC" {% if profile_data.get('community') == 'OBC' %}selected{% endif %}>Other Backward Class (OBC)</option>
+                        <option value="EBC" {% if profile_data.get('community') == 'EBC' %}selected{% endif %}>Economically Backward Class (EBC)</option>
+                        <option value="DNT" {% if profile_data.get('community') == 'DNT' %}selected{% endif %}>Denotified, Nomadic &amp; Semi-Nomadic Tribe (DNT)</option>
+                        <option value="General" {% if profile_data.get('community') == 'General' %}selected{% endif %}>General</option>
+                    </select>
+                    <div class="field-why">Why asked: Several schemes specifically serve ST or OBC/EBC/DNT students. Skip to evaluate as Unknown.</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="disability_status" class="form-label fw-semibold">Benchmark Disability Status (Optional)</label>
+                    <select id="disability_status" name="disability_status" class="form-select">
+                        <option value="not_specified" {% if profile_data.get('disability_status', 'not_specified') == 'not_specified' %}selected{% endif %}>Skip / Prefer not to specify</option>
+                        <option value="no" {% if profile_data.get('disability_status') == 'no' %}selected{% endif %}>No</option>
+                        <option value="yes" {% if profile_data.get('disability_status') == 'yes' %}selected{% endif %}>Yes (Person with Disability)</option>
+                    </select>
+                    <div class="field-why">Why asked: All 6 DEPwD components require &ge;40% benchmark disability under RPwD Act 2016.</div>
+                </div>
+                <div class="col-md-4" id="disability_pct_group" style="display: none;">
+                    <label for="disability_percentage" class="form-label fw-semibold">Disability Percentage (%)</label>
+                    <input type="number" min="0" max="100" step="1" id="disability_percentage" name="disability_percentage" class="form-control"
+                           placeholder="e.g., 40 or 60" value="{{ profile_data.get('disability_percentage') if profile_data.get('disability_percentage') is not none else '' }}">
+                    <div class="field-why">Why asked: Benchmark disability is defined as 40% or more.</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="availing_other_scholarship" class="form-label fw-semibold">Currently Availing Another Govt Scholarship?</label>
+                    <select id="availing_other_scholarship" name="availing_other_scholarship" class="form-select">
+                        <option value="" {% if profile_data.get('availing_other_scholarship') is none %}selected{% endif %}>Skip / Not specified</option>
+                        <option value="no" {% if profile_data.get('availing_other_scholarship') is sameas false %}selected{% endif %}>No</option>
+                        <option value="yes" {% if profile_data.get('availing_other_scholarship') is sameas true %}selected{% endif %}>Yes</option>
+                    </select>
+                    <div class="field-why">Why asked: All 11 scheme components prohibit holding another government scholarship/stipend simultaneously.</div>
+                </div>
+            </div>
+
+            <!-- Section 5: Separate Institute Lists & Research/Abroad -->
+            <h2 class="h5 fw-bold text-primary border-bottom pb-2 mb-3">
+                <i class="bi bi-building me-2"></i>5. Institute Lists &amp; Specialized Criteria (Optional)
+            </h2>
+            <p class="small text-muted">
+                Note: The ST Top Class (252) and DEPwD Top Class (375) notified institute lists are maintained strictly separately without automatic merging.
+            </p>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label for="st_institute_id" class="form-label fw-semibold">ST Top Class 252 Institutes List (MoTA Annexure-I)</label>
+                    <select id="st_institute_id" name="st_institute_id" class="form-select">
+                        <option value="">None / Not in ST 252 list / Skip</option>
+                        {% for inst in st_institutes %}
+                            <option value="{{ inst.id }}" {% if profile_data.get('st_institute_id') == inst.id %}selected{% endif %}>
+                                #{{ inst.sl_no }} — {{ inst.name }} ({{ inst.state }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="field-why">Why asked: Required for ST Top Class Scholarship (and excludes you from ST Post-Matric to prevent duplication).</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="depwd_institute_id" class="form-label fw-semibold">DEPwD Top Class Institutes List (MSJ&amp;E Annexure-I)</label>
+                    <select id="depwd_institute_id" name="depwd_institute_id" class="form-select">
+                        <option value="">None / Not in DEPwD list / Skip</option>
+                        {% for inst in depwd_institutes %}
+                            <option value="{{ inst.id }}" {% if profile_data.get('depwd_institute_id') == inst.id %}selected{% endif %}>
+                                #{{ inst.sl_no }} — {{ inst.name }} ({{ inst.state }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="field-why">Why asked: Required for DEPwD Top Class Education Scholarship for Students with Disabilities.</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="admission_quota" class="form-label fw-semibold">Admission Seat Type</label>
+                    <select id="admission_quota" name="admission_quota" class="form-select">
+                        <option value="" {% if not profile_data.get('admission_quota') %}selected{% endif %}>Skip / Not specified</option>
+                        <option value="merit" {% if profile_data.get('admission_quota') == 'merit' %}selected{% endif %}>Merit / Transparent Admission</option>
+                        <option value="management" {% if profile_data.get('admission_quota') == 'management' %}selected{% endif %}>Management / NRI / Spot Quota (Private)</option>
+                    </select>
+                    <div class="field-why">Why asked: Management quota admissions in private institutes are ineligible for ST Top Class &amp; OBC Post-Matric.</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="net_qualified" class="form-label fw-semibold">UGC-NET / CSIR-NET Qualified? (For NFPwD)</label>
+                    <select id="net_qualified" name="net_qualified" class="form-select">
+                        <option value="" {% if profile_data.get('net_qualified') is none %}selected{% endif %}>Skip / Not applicable</option>
+                        <option value="yes" {% if profile_data.get('net_qualified') is sameas true %}selected{% endif %}>Yes (Applied JRF+NET, qualified NET)</option>
+                        <option value="no" {% if profile_data.get('net_qualified') is sameas false %}selected{% endif %}>No</option>
+                    </select>
+                    <div class="field-why">Why asked: NFPwD selection is based on UGC-NET / UGC-CSIR NET merit list.</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="foreign_qs500_offer" class="form-label fw-semibold">Top-500 QS Foreign University Offer? (For NOS)</label>
+                    <select id="foreign_qs500_offer" name="foreign_qs500_offer" class="form-select">
+                        <option value="" {% if profile_data.get('foreign_qs500_offer') is none %}selected{% endif %}>Skip / Not applicable</option>
+                        <option value="yes" {% if profile_data.get('foreign_qs500_offer') is sameas true %}selected{% endif %}>Yes</option>
+                        <option value="no" {% if profile_data.get('foreign_qs500_offer') is sameas false %}selected{% endif %}>No</option>
+                    </select>
+                    <div class="field-why">Why asked: National Overseas Scholarship requires an offer from a Top-500 QS foreign university.</div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 justify-content-end pt-2 border-top">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Skip &amp; Browse All Schemes</a>
+                <button type="submit" class="btn btn-navy btn-lg px-4">
+                    <i class="bi bi-check2-circle me-2"></i>Evaluate My Eligibility
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

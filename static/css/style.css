@@ -1,0 +1,220 @@
+/* GovGuide – ProofPath Custom Stylesheet
+   Palette: Navy Blue (#0d2b5c), Light Blue (#eaf2fc), White (#ffffff)
+   Semantic: Green (Satisfied), Red (Not Satisfied), Amber (Unknown) */
+
+:root {
+    --gg-navy: #0d2b5c;
+    --gg-navy-dark: #071c3f;
+    --gg-blue: #1d5bb8;
+    --gg-light-blue: #eaf2fc;
+    --gg-bg: #f5f8fc;
+    --gg-border: #d9e4f2;
+    --gg-text: #1c2838;
+    --gg-muted: #55657a;
+}
+
+body {
+    background-color: var(--gg-bg);
+    color: var(--gg-text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+.navbar-govguide {
+    background: linear-gradient(135deg, var(--gg-navy-dark), var(--gg-navy));
+    border-bottom: 3px solid #3b82f6;
+}
+
+.navbar-govguide .nav-link {
+    color: rgba(255, 255, 255, 0.88);
+    font-weight: 500;
+    padding: 0.5rem 0.85rem;
+    border-radius: 0.45rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navbar-govguide .nav-link:hover,
+.navbar-govguide .nav-link.active {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.hero-section {
+    background: linear-gradient(135deg, #071c3f 0%, #0d2b5c 55%, #16448c 100%);
+    color: #ffffff;
+    border-radius: 1rem;
+    padding: 3.25rem 2.25rem;
+    box-shadow: 0 12px 32px rgba(13, 43, 92, 0.18);
+}
+
+.hero-badge {
+    background-color: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #e6f0ff;
+    font-weight: 500;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    display: inline-block;
+    font-size: 0.85rem;
+}
+
+.gg-card {
+    background: #ffffff;
+    border: 1px solid var(--gg-border);
+    border-radius: 0.9rem;
+    box-shadow: 0 4px 16px rgba(13, 43, 92, 0.05);
+}
+
+.gg-card-hover {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gg-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(13, 43, 92, 0.1);
+}
+
+.gg-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.75rem;
+    background-color: var(--gg-light-blue);
+    color: var(--gg-navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+.step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--gg-navy);
+    color: #ffffff;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-navy {
+    background-color: var(--gg-navy);
+    border-color: var(--gg-navy);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-navy:hover {
+    background-color: var(--gg-navy-dark);
+    border-color: var(--gg-navy-dark);
+    color: #ffffff;
+}
+
+.btn-outline-navy {
+    border-color: var(--gg-navy);
+    color: var(--gg-navy);
+    font-weight: 600;
+}
+
+.btn-outline-navy:hover {
+    background-color: var(--gg-navy);
+    color: #ffffff;
+}
+
+/* Semantic Status Pills */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+}
+
+.status-satisfied {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.status-not-satisfied {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.status-unknown {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.currency-badge {
+    background-color: #eef2ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.22rem 0.6rem;
+    border-radius: 0.4rem;
+}
+
+.quote-box {
+    background-color: #f8fafd;
+    border-left: 3px solid var(--gg-blue);
+    padding: 0.55rem 0.8rem;
+    border-radius: 0 0.4rem 0.4rem 0;
+    font-size: 0.86rem;
+    color: #334155;
+}
+
+.field-why {
+    font-size: 0.8rem;
+    color: var(--gg-muted);
+    margin-top: 0.25rem;
+}
+
+.chat-window {
+    height: 440px;
+    overflow-y: auto;
+    background-color: #f8fbff;
+    border: 1px solid var(--gg-border);
+    border-radius: 0.75rem;
+    padding: 1rem;
+}
+
+.chat-bubble {
+    max-width: 85%;
+    padding: 0.8rem 1rem;
+    border-radius: 0.85rem;
+    margin-bottom: 0.85rem;
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+
+.chat-bubble-user {
+    background-color: var(--gg-navy);
+    color: #ffffff;
+    margin-left: auto;
+}
+
+.chat-bubble-bot {
+    background-color: #ffffff;
+    border: 1px solid var(--gg-border);
+    color: var(--gg-text);
+    margin-right: auto;
+}
+
+footer.gg-footer {
+    background-color: var(--gg-navy-dark);
+    color: rgba(255, 255, 255, 0.82);
+    border-top: 3px solid var(--gg-blue);
+}

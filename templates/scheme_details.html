@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}{{ scheme.name }} | GovGuide – ProofPath{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Eligibility Dashboard</a></li>
+        <li class="breadcrumb-item active">{{ scheme.name }}</li>
+    </ol>
+</nav>
+
+<div class="gg-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+        <div>
+            <span class="badge text-bg-primary">{{ scheme.scheme_type }}</span>
+            <span class="currency-badge ms-1"><i class="bi bi-clock-history me-1"></i>{{ scheme.document_currency_status }}</span>
+        </div>
+        {% if evaluation %}
+            {% if evaluation.overall_status == 'Potentially Suitable' %}
+                <span class="status-pill status-satisfied"><i class="bi bi-check-circle-fill"></i> Potentially Suitable</span>
+            {% elif evaluation.overall_status == 'Not Satisfied' %}
+                <span class="status-pill status-not-satisfied"><i class="bi bi-x-circle-fill"></i> Not Satisfied</span>
+            {% else %}
+                <span class="status-pill status-unknown"><i class="bi bi-question-circle-fill"></i> Unknown / More Information Required</span>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <h1 class="h3 fw-bold mb-1">{{ scheme.name }}</h1>
+    <p class="small text-primary fw-semibold mb-2">{{ scheme.ministry }} · Parent: {{ scheme.parent_scheme }}</p>
+    <p class="mb-3">{{ scheme.full_description }}</p>
+
+    <div class="alert alert-light border small mb-3">
+        <strong>Document Currency Note:</strong> {{ scheme.document_currency_note }}
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('checklist', scheme_id=scheme.id) }}" class="btn btn-navy btn-sm">
+            <i class="bi bi-list-check me-1"></i>Application Readiness Checklist
+        </a>
+        {% if pdf_available %}
+            <a href="{{ url_for('serve_document', filename=scheme.pdf_filename) }}" target="_blank" class="btn btn-outline-navy btn-sm">
+                <i class="bi bi-file-pdf me-1"></i>Open Original PDF ({{ scheme.pdf_filename }})
+            </a>
+        {% else %}
+            <a href="{{ url_for('admin_panel') }}#pdf-upload" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-file-pdf me-1"></i>Upload/Place {{ scheme.pdf_filename }} in documents/
+            </a>
+        {% endif %}
+        {% if scheme.official_portal_url.startswith('http') %}
+            <a href="{{ scheme.official_portal_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+                Official Application Portal <i class="bi bi-box-arrow-up-right ms-1"></i>
+            </a>
+        {% else %}
+            <span class="btn btn-outline-secondary btn-sm disabled">Portal: {{ scheme.official_portal_url }}</span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Evidence Map (Core Feature) -->
+<section id="evidence-map" class="gg-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h4 fw-bold mb-0"><i class="bi bi-diagram-3 me-2 text-primary"></i>Eligibility Evidence Map</h2>
+            <p class="small text-muted mb-0">
+                Every condition evaluated strictly from verified rules, backed by exact PDF page numbers and verbatim passages.
+            </p>
+        </div>
+        <a href="{{ url_for('profile') }}" class="btn btn-sm btn-outline-navy">Update Profile Inputs</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 22%;">Condition</th>
+                    <th style="width: 16%;">User Information</th>
+                    <th style="width: 15%;">Result</th>
+                    <th style="width: 47%;">Supporting Evidence (PDF Page &amp; Verbatim Passage)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in evaluation.evidence_map %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ row.condition }}</div>
+                        <div class="mt-1">
+                            {% if row.rule_verified %}
+                                <span class="badge text-bg-success-subtle text-success border border-success-subtle">Admin Verified</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Unverified (Not Used in Engine)</span>
+                            {% endif %}
+                            {% if row.is_contradictory %}
+                                <span class="badge text-bg-warning text-dark">Flagged Uncertainty/Conflict</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="small">{{ row.user_value }}</td>
+                    <td>
+                        {% if row.result == 'Satisfied' %}
+                            <span class="status-pill status-satisfied"><i class="bi bi-check-circle-fill"></i> Satisfied</span>
+                        {% elif row.result == 'Not Satisfied' %}
+                            <span class="status-pill status-not-satisfied"><i class="bi bi-x-circle-fill"></i> Not Satisfied</span>
+                        {% else %}
+                            <span class="status-pill status-unknown"><i class="bi bi-question-circle-fill"></i> Unknown</span>
+                        {% endif %}
+                        <div class="small text-muted mt-1">{{ row.explanation }}</div>
+                    </td>
+                    <td>
+                        <div class="small fw-semibold text-primary mb-1">
+                            {{ scheme.name }} · {{ row.pdf_filename }} · Page {{ row.pdf_page }} ({{ row.section_ref }})
+                        </div>
+                        <div class="quote-box">{{ row.supporting_quote }}</div>
+                        {% if row.contradiction_note %}
+                            <div class="small text-danger mt-1">
+                                <i class="bi bi-exclamation-circle me-1"></i>{{ row.contradiction_note }}
+                            </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Benefits & Required Documents -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="gg-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-wallet2 me-2 text-primary"></i>Financial Benefits</h2>
+            {% if benefits %}
+                <div class="list-group list-group-flush">
+                    {% for b in benefits %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <strong class="small">{{ b.component }}</strong>
+                            <span class="badge text-bg-light border">PDF p.{{ b.page_no }}</span>
+                        </div>
+                        <div class="fw-semibold {% if 'Unknown' in b.amount %}text-warning-emphasis{% else %}text-success{% endif %} mt-1">
+                            {{ b.amount }}
+                        </div>
+                        {% if b.notes %}
+                            <div class="small text-muted mt-1">{{ b.notes }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted fst-italic mb-0">Not specified in the PDF.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="gg-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-folder-check me-2 text-primary"></i>Required Documents</h2>
+            {% if documents %}
+                <ul class="list-group list-group-flush">
+                    {% for d in documents %}
+                    <li class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <strong class="small">{{ d.doc_name }}</strong>
+                            <span class="badge text-bg-light border">PDF p.{{ d.page_no }}</span>
+                        </div>
+                        <div class="small text-muted mt-1">
+                            <span class="fw-semibold">{{ d.applicability }}</span> — {{ d.notes }}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted fst-italic mb-0">Not specified in the PDF.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Application Procedure & Deadlines -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="gg-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-signpost-split me-2 text-primary"></i>Application Procedure</h2>
+            {% for step in procedure %}
+            <div class="d-flex gap-3 mb-3 pb-3 {% if not loop.last %}border-bottom{% endif %}">
+                <div class="step-circle flex-shrink-0">{{ step.step_no }}</div>
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <h3 class="h6 fw-bold mb-0">{{ step.title }}</h3>
+                        <span class="badge text-bg-light border">PDF p.{{ step.page_no }}</span>
+                    </div>
+                    <p class="small mb-1 mt-1">{{ step.description }}</p>
+                    <div class="quote-box small">"{{ step.quote }}"</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="gg-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-calendar-event me-2 text-primary"></i>Important Timelines &amp; Highlights</h2>
+            {% for dl in deadlines %}
+            <div class="border rounded p-3 mb-3 bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong class="small">{{ dl.label }}</strong>
+                    <span class="currency-badge">{{ dl.status }}</span>
+                </div>
+                <p class="small mb-1">{{ dl.timeline }}</p>
+                <div class="small text-muted">PDF p.{{ dl.page_no }}</div>
+            </div>
+            {% endfor %}
+
+            <div class="small">
+                {% for k, v in highlights.items() %}
+                    <div class="mb-2">
+                        <strong class="text-uppercase text-muted" style="font-size: 0.72rem;">{{ k.replace('_', ' ') }}</strong>
+                        <div>{{ v }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+            {% if scheme.grievance_portal_url %}
+                <div class="small mt-3 pt-2 border-top">
+                    <strong>Grievance Portal:</strong> {{ scheme.grievance_portal_url }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

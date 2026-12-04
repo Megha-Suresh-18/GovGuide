@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+database/*.db
+vector_store/*.index
+vector_store/*.json
+vector_store/*.pkl
+.pytest_cache/
+documents/*.pdf
+!documents/.gitkeep

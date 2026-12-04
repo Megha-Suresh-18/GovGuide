@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Eligibility Results Dashboard | GovGuide – ProofPath{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Eligibility Results Dashboard</h1>
+        <p class="text-muted mb-0">
+            Showing all {{ evaluations|length }} separate scheme components evaluated deterministically from verified rules.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('profile') }}" class="btn btn-outline-navy">
+            <i class="bi bi-pencil-square me-1"></i>{{ 'Edit Profile' if profile_data else 'Enter Profile' }}
+        </a>
+        <a href="{{ url_for('chatbot') }}" class="btn btn-navy">
+            <i class="bi bi-chat-dots me-1"></i>Ask AI Assistant
+        </a>
+    </div>
+</div>
+
+{% if global_stats.unverified_rules > 0 %}
+<div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 shadow-sm">
+    <div>
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <strong>{{ global_stats.unverified_rules }} of {{ global_stats.total_rules }} extracted rules are currently unverified.</strong>
+        Unverified rules are never used by the live eligibility engine and safely appear as <strong>Unknown</strong>.
+    </div>
+    <a href="{{ url_for('admin_panel') }}" class="btn btn-sm btn-dark">
+        <i class="bi bi-shield-check me-1"></i>Review &amp; Verify Rules
+    </a>
+</div>
+{% endif %}
+
+{% if not profile_data %}
+<div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+        <i class="bi bi-info-circle-fill me-2"></i>
+        No profile submitted yet. Fill in your details to get personalized condition checks.
+    </div>
+    <a href="{{ url_for('profile') }}" class="btn btn-sm btn-navy">Fill Profile Form</a>
+</div>
+{% endif %}
+
+<!-- Filter & Search Controls -->
+<div class="gg-card p-3 mb-4">
+    <div class="row g-2 align-items-center">
+        <div class="col-lg-8 d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-outline-navy active" data-status-filter="all">All ({{ evaluations|length }})</button>
+            <button type="button" class="btn btn-sm btn-outline-success" data-status-filter="Potentially Suitable">Potentially Suitable</button>
+            <button type="button" class="btn btn-sm btn-outline-warning" data-status-filter="Unknown / More Information Required">Unknown / More Info Required</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-status-filter="Not Satisfied">Not Satisfied</button>
+        </div>
+        <div class="col-lg-4">
+            <input type="search" id="dashboard-search" class="form-control form-control-sm" placeholder="Filter by scheme name, ministry, keyword...">
+        </div>
+    </div>
+</div>
+
+<!-- Scheme Cards -->
+<div class="row g-4">
+    {% for item in evaluations %}
+    <div class="col-lg-6 scheme-eval-card" data-overall-status="{{ item.overall_status }}">
+        <div class="gg-card gg-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <span class="currency-badge">
+                        <i class="bi bi-clock-history me-1"></i>{{ item.document_currency_status }}
+                    </span>
+                    {% if item.overall_status == 'Potentially Suitable' %}
+                        <span class="status-pill status-satisfied">
+                            <i class="bi bi-check-circle-fill"></i> Potentially Suitable
+                        </span>
+                    {% elif item.overall_status == 'Not Satisfied' %}
+                        <span class="status-pill status-not-satisfied">
+                            <i class="bi bi-x-circle-fill"></i> Not Satisfied
+                        </span>
+                    {% else %}
+                        <span class="status-pill status-unknown">
+                            <i class="bi bi-question-circle-fill"></i> Unknown / More Information Required
+                        </span>
+                    {% endif %}
+                </div>
+
+                <h2 class="h5 fw-bold mb-1">{{ item.name }}</h2>
+                <div class="small text-primary fw-semibold mb-2">{{ item.ministry }}</div>
+                <p class="small text-muted mb-3">{{ item.short_description }}</p>
+
+                <!-- Condition Counts -->
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge text-bg-success">Satisfied: {{ item.counts.satisfied }}</span>
+                    <span class="badge text-bg-danger">Not Satisfied: {{ item.counts.not_satisfied }}</span>
+                    <span class="badge text-bg-warning text-dark">Unknown: {{ item.counts.unknown }}</span>
+                    {% if item.counts.unverified_rules > 0 %}
+                        <span class="badge text-bg-secondary">Unverified Rules: {{ item.counts.unverified_rules }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Important Conditions Preview -->
+                <div class="mb-3">
+                    <div class="small fw-bold text-uppercase text-muted mb-1">Key Conditions</div>
+                    <ul class="list-unstyled small mb-0">
+                        {% for ev in item.evidence_map[:4] %}
+                        <li class="d-flex align-items-start gap-2 mb-1">
+                            {% if ev.result == 'Satisfied' %}
+                                <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            {% elif ev.result == 'Not Satisfied' %}
+                                <i class="bi bi-x-circle-fill text-danger mt-1"></i>
+                            {% else %}
+                                <i class="bi bi-question-circle-fill text-warning mt-1"></i>
+                            {% endif %}
+                            <span>
+                                <strong>{{ ev.condition }}</strong>
+                                <span class="text-muted">({{ ev.result }}{% if not ev.rule_verified %} · Unverified{% endif %})</span>
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Required Documents Preview -->
+                <div class="mb-3">
+                    <div class="small fw-bold text-uppercase text-muted mb-1">Required Documents</div>
+                    {% if item.required_documents %}
+                        <div class="small text-muted">
+                            {% for doc in item.required_documents[:3] %}
+                                <span class="badge text-bg-light border text-dark fw-normal mb-1">{{ doc.doc_name }}</span>
+                            {% endfor %}
+                            {% if item.required_documents|length > 3 %}
+                                <span class="badge text-bg-light border text-muted fw-normal mb-1">+{{ item.required_documents|length - 3 }} more</span>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="small text-muted fst-italic">Not specified in the PDF</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+                <a href="{{ url_for('scheme_details', scheme_id=item.scheme_id) }}#evidence-map" class="btn btn-navy btn-sm">
+                    <i class="bi bi-file-earmark-check me-1"></i>View Evidence
+                </a>
+                <a href="{{ url_for('checklist', scheme_id=item.scheme_id) }}" class="btn btn-outline-navy btn-sm">
+                    <i class="bi bi-list-check me-1"></i>Checklist
+                </a>
+                {% if item.official_portal_url.startswith('http') %}
+                    <a href="{{ item.official_portal_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm ms-auto">
+                        Official Portal <i class="bi bi-box-arrow-up-right ms-1"></i>
+                    </a>
+                {% else %}
+                    <span class="small text-muted ms-auto align-self-center">{{ item.official_portal_url }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

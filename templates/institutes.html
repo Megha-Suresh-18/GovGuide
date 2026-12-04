@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Separate Notified Institute Lists | GovGuide – ProofPath{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Notified Premier Institute Lists (Kept Strictly Separate)</h1>
+    <p class="text-muted mb-0">
+        Per verification guidelines, the <strong>ST Top Class 252 Institutes list</strong> (MoTA) and the
+        <strong>DEPwD Notified Institutes of Excellence list</strong> (MSJ&amp;E) are never automatically matched or merged.
+        Each entry carries its source PDF page and supports manual administrator verification.
+    </p>
+</div>
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#st-tab" type="button" role="tab">
+            ST Top Class List (MoTA Annexure-I · {{ st_list|length }} indexed entries)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#depwd-tab" type="button" role="tab">
+            DEPwD Top Class List (MSJ&amp;E Annexure-I · {{ depwd_list|length }} indexed entries)
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="st-tab" role="tabpanel">
+        <div class="gg-card p-3">
+            <div class="alert alert-warning small mb-3">
+                <strong>OCR &amp; Scope Note:</strong> Extracted from scanned pages 24–38 of the ST Higher Education Guidelines PDF.
+                Courses must be full-time in-campus with minimum 1-year duration. Also note: students in these 252 institutes are excluded from ST Post-Matric Scholarship.
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sl. No.</th>
+                            <th>Institute Name</th>
+                            <th>State</th>
+                            <th>Covered Courses</th>
+                            <th>PDF Page</th>
+                            <th>Verification</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inst in st_list %}
+                        <tr>
+                            <td>{{ inst.sl_no }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ inst.name }}</div>
+                                <div class="small text-muted">{{ inst.location }}</div>
+                            </td>
+                            <td>{{ inst.state }}</td>
+                            <td class="small">{{ inst.courses }}</td>
+                            <td>p.{{ inst.pdf_page }}</td>
+                            <td>
+                                {% if inst.manually_verified %}
+                                    <span class="badge text-bg-success">Verified</span>
+                                {% else %}
+                                    <span class="badge text-bg-warning text-dark">Pending Manual Check</span>
+                                {% endif %}
+                                {% if is_admin %}
+                                    <form method="post" action="{{ url_for('admin_verify_institute', inst_id=inst.id) }}" class="d-inline ms-1">
+                                        <input type="hidden" name="verified" value="{{ 0 if inst.manually_verified else 1 }}">
+                                        <button type="submit" class="btn btn-link btn-sm p-0">
+                                            {{ 'Unverify' if inst.manually_verified else 'Verify' }}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="depwd-tab" role="tabpanel">
+        <div class="gg-card p-3">
+            <div class="alert alert-info small mb-3">
+                <strong>DEPwD List Note:</strong> Extracted from Annexure-I (pages 33–61 of the 25 Sep 2024 DEPwD Revised Guidelines, 375 entries including 135 additional institutes). Kept separate from ST list.
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sl. No.</th>
+                            <th>Institute Name</th>
+                            <th>State</th>
+                            <th>Category / Notes</th>
+                            <th>PDF Page</th>
+                            <th>Verification</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inst in depwd_list %}
+                        <tr>
+                            <td>{{ inst.sl_no }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ inst.name }}</div>
+                                <div class="small text-muted">{{ inst.location }}</div>
+                            </td>
+                            <td>{{ inst.state }}</td>
+                            <td class="small">{{ inst.courses }}</td>
+                            <td>p.{{ inst.pdf_page }}</td>
+                            <td>
+                                {% if inst.manually_verified %}
+                                    <span class="badge text-bg-success">Verified</span>
+                                {% else %}
+                                    <span class="badge text-bg-warning text-dark">Pending Manual Check</span>
+                                {% endif %}
+                                {% if is_admin %}
+                                    <form method="post" action="{{ url_for('admin_verify_institute', inst_id=inst.id) }}" class="d-inline ms-1">
+                                        <input type="hidden" name="verified" value="{{ 0 if inst.manually_verified else 1 }}">
+                                        <button type="submit" class="btn btn-link btn-sm p-0">
+                                            {{ 'Unverify' if inst.manually_verified else 'Verify' }}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

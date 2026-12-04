@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}GovGuide – ProofPath | Find the Right Scheme. Understand Your Eligibility.{% endblock %}
+
+{% block content %}
+<section class="hero-section mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="hero-badge mb-3">
+                <i class="bi bi-patch-check-fill text-info me-1"></i>
+                Evidence-First Government Scheme Discovery
+            </span>
+            <h1 class="display-5 fw-bold mb-2">GovGuide – ProofPath</h1>
+            <p class="lead text-info fw-semibold mb-3">
+                "Find the Right Scheme. Understand Your Eligibility."
+            </p>
+            <p class="mb-4 text-white-50" style="max-width: 680px;">
+                Explore 11 individual central and centrally sponsored scholarship &amp; fellowship components
+                extracted from official government PDFs. Compare your profile using a deterministic rule engine,
+                inspect exact PDF page citations in the Evidence Map, and ask questions in English, Malayalam, or Hindi.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('profile') }}" class="btn btn-light btn-lg fw-semibold text-primary px-4">
+                    <i class="bi bi-person-check-fill me-2"></i>Check My Eligibility
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-lg px-4">
+                    <i class="bi bi-grid-3x3-gap me-2"></i>Browse {{ global_stats.total_schemes }} Schemes
+                </a>
+                <a href="{{ url_for('chatbot') }}" class="btn btn-outline-info btn-lg px-4">
+                    <i class="bi bi-chat-dots me-2"></i>Ask AI Assistant
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="bg-white text-dark rounded-4 p-4 shadow">
+                <h6 class="fw-bold text-uppercase text-primary small mb-3">
+                    <i class="bi bi-shield-lock me-1"></i>Verification &amp; Trust Status
+                </h6>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Separate Scheme Components</span>
+                    <span class="fw-bold">{{ global_stats.total_schemes }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted small">Admin-Verified Rules</span>
+                    <span class="fw-bold text-success">{{ global_stats.verified_rules }} / {{ global_stats.total_rules }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2">
+                    <span class="text-muted small">Pending Manual Review</span>
+                    <span class="fw-bold text-warning">{{ global_stats.unverified_rules }}</span>
+                </div>
+                <p class="small text-muted mt-3 mb-2">
+                    Unverified rules are never evaluated as Satisfied or Not Satisfied by the live eligibility engine.
+                </p>
+                <a href="{{ url_for('admin_panel') }}" class="btn btn-sm btn-outline-navy w-100">
+                    <i class="bi bi-clipboard2-check me-1"></i>Open Admin Verification Console
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <h2 class="h4 fw-bold text-navy mb-3">Platform Features</h2>
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-3">
+            <div class="gg-card gg-card-hover p-4 h-100">
+                <div class="gg-icon-box mb-3"><i class="bi bi-person-lines-fill"></i></div>
+                <h3 class="h6 fw-bold">Personalised Scheme Discovery</h3>
+                <p class="small text-muted mb-0">
+                    Evaluates all {{ global_stats.total_schemes }} sub-schemes separately against your age,
+                    scheme-specific income limits, education level, and optional category details.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="gg-card gg-card-hover p-4 h-100">
+                <div class="gg-icon-box mb-3"><i class="bi bi-file-earmark-text"></i></div>
+                <h3 class="h6 fw-bold">Evidence-Based Eligibility Checking</h3>
+                <p class="small text-muted mb-0">
+                    Every condition shows Satisfied, Not Satisfied, or Unknown with the exact PDF page number
+                    and verbatim supporting quotation.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="gg-card gg-card-hover p-4 h-100">
+                <div class="gg-icon-box mb-3"><i class="bi bi-list-check"></i></div>
+                <h3 class="h6 fw-bold">Document Requirement Guidance</h3>
+                <p class="small text-muted mb-0">
+                    Keeps each scheme's required documents separate and provides an interactive Application
+                    Readiness Checklist.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="gg-card gg-card-hover p-4 h-100">
+                <div class="gg-icon-box mb-3"><i class="bi bi-translate"></i></div>
+                <h3 class="h6 fw-bold">Multilingual Assistance</h3>
+                <p class="small text-muted mb-0">
+                    RAG-powered AI Assistant using FAISS &amp; Sentence Transformers answers in English,
+                    Malayalam, and Hindi strictly from official PDFs.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="gg-card p-4">
+        <h2 class="h4 fw-bold mb-4">How It Works</h2>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="step-circle mb-2">1</div>
+                <h3 class="h6 fw-bold">Enter Your Profile</h3>
+                <p class="small text-muted mb-0">
+                    Provide educational and income details. Skip any sensitive or irrelevant field — skipped fields safely evaluate as Unknown.
+                </p>
+            </div>
+            <div class="col-md-3">
+                <div class="step-circle mb-2">2</div>
+                <h3 class="h6 fw-bold">Rule-Based Evaluation</h3>
+                <p class="small text-muted mb-0">
+                    Our Python engine evaluates only admin-verified rules—never guessing or using AI to override statutory conditions.
+                </p>
+            </div>
+            <div class="col-md-3">
+                <div class="step-circle mb-2">3</div>
+                <h3 class="h6 fw-bold">Inspect Evidence Map</h3>
+                <p class="small text-muted mb-0">
+                    Review condition-by-condition results alongside PDF page numbers, verbatim quotes, and contradiction warnings.
+                </p>
+            </div>
+            <div class="col-md-3">
+                <div class="step-circle mb-2">4</div>
+                <h3 class="h6 fw-bold">Prepare &amp; Apply</h3>
+                <p class="small text-muted mb-0">
+                    Track required documents with the readiness checklist and open the official government portal to apply.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Indexed Government Scheme Components ({{ schemes|length }})</h2>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline-navy">Go to Eligibility Dashboard</a>
+    </div>
+    <div class="row g-3">
+        {% for s in schemes %}
+            <div class="col-md-6 col-lg-4">
+                <div class="gg-card p-3 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <span class="badge text-bg-light border text-primary">{{ s.scheme_type }}</span>
+                            <span class="currency-badge">{{ s.document_currency_status }}</span>
+                        </div>
+                        <h3 class="h6 fw-bold mb-1">{{ s.name }}</h3>
+                        <p class="small text-muted mb-2">{{ s.ministry }}</p>
+                    </div>
+                    <a href="{{ url_for('scheme_details', scheme_id=s.id) }}" class="small fw-semibold text-decoration-none">
+                        View Details &amp; Evidence Map <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

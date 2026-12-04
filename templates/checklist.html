@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Application Readiness Checklist | {{ scheme.name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Eligibility Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('scheme_details', scheme_id=scheme.id) }}">{{ scheme.name }}</a></li>
+        <li class="breadcrumb-item active">Checklist</li>
+    </ol>
+</nav>
+
+<div class="gg-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Application Readiness Checklist</h1>
+            <div class="text-primary fw-semibold small">{{ scheme.name }}</div>
+        </div>
+        <a href="{{ url_for('scheme_details', scheme_id=scheme.id) }}" class="btn btn-sm btn-outline-navy">
+            <i class="bi bi-arrow-left me-1"></i>Back to Evidence Map
+        </a>
+    </div>
+
+    <div class="mb-2 d-flex justify-content-between small fw-semibold">
+        <span id="checklist-progress-label">0 items prepared</span>
+        <span class="text-muted">Saved automatically to your session</span>
+    </div>
+    <div class="progress" style="height: 12px;">
+        <div id="checklist-progress-bar" class="progress-bar bg-success" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="gg-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-folder2-open me-2 text-primary"></i>Document Preparation</h2>
+            {% if documents %}
+                {% for doc in documents %}
+                    {% set key = "doc_" ~ loop.index %}
+                    <div class="form-check p-3 border rounded mb-2 bg-light">
+                        <input class="form-check-input checklist-toggle ms-0 me-2"
+                               type="checkbox"
+                               id="{{ key }}"
+                               data-scheme-id="{{ scheme.id }}"
+                               data-item-key="{{ key }}"
+                               {% if checked_map.get(key) %}checked{% endif %}>
+                        <label class="form-check-label w-100" for="{{ key }}">
+                            <div class="d-flex justify-content-between">
+                                <strong>{{ doc.doc_name }}</strong>
+                                <span class="badge text-bg-light border">PDF p.{{ doc.page_no }}</span>
+                            </div>
+                            <div class="small text-muted">{{ doc.applicability }} — {{ doc.notes }}</div>
+                        </label>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted fst-italic">Not specified in the PDF.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="gg-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-check2-square me-2 text-primary"></i>Application Steps</h2>
+            {% for step in procedure %}
+                {% set key = "step_" ~ step.step_no %}
+                <div class="form-check p-3 border rounded mb-2 bg-light">
+                    <input class="form-check-input checklist-toggle ms-0 me-2"
+                           type="checkbox"
+                           id="{{ key }}"
+                           data-scheme-id="{{ scheme.id }}"
+                           data-item-key="{{ key }}"
+                           {% if checked_map.get(key) %}checked{% endif %}>
+                    <label class="form-check-label w-100" for="{{ key }}">
+                        <div class="d-flex justify-content-between">
+                            <strong>Step {{ step.step_no }}: {{ step.title }}</strong>
+                            <span class="badge text-bg-light border">PDF p.{{ step.page_no }}</span>
+                        </div>
+                        <div class="small text-muted">{{ step.description }}</div>
+                    </label>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
